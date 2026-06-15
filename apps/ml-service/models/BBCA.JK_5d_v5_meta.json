@@ -1,118 +1,114 @@
 {
-  "confidence": 92.0,
-  "mae": 358.28,
+  "confidence": 63.3,
+  "mae": 331.87,
   "feature_importance": [
     {
       "feature": "RSI",
-      "weight": 6.24
-    },
-    {
-      "feature": "Close_vs_MA50",
-      "weight": 5.51
-    },
-    {
-      "feature": "Close_vs_MA200",
-      "weight": 5.35
+      "weight": 6.03
     },
     {
       "feature": "Volatility_20",
-      "weight": 5.07
+      "weight": 5.17
     },
     {
-      "feature": "MACD",
-      "weight": 4.66
+      "feature": "Close_vs_MA200",
+      "weight": 4.89
     },
     {
       "feature": "Return_20d",
-      "weight": 4.66
+      "weight": 4.84
+    },
+    {
+      "feature": "Close_vs_MA50",
+      "weight": 4.73
+    },
+    {
+      "feature": "MACD",
+      "weight": 4.59
     },
     {
       "feature": "EMA_Cross",
-      "weight": 4.46
+      "weight": 4.43
     },
     {
       "feature": "Return_10d",
-      "weight": 4.28
-    },
-    {
-      "feature": "MACD_Hist",
-      "weight": 4.13
-    },
-    {
-      "feature": "OBV_Trend",
-      "weight": 3.95
-    },
-    {
-      "feature": "BB_Position",
-      "weight": 3.84
+      "weight": 4.29
     },
     {
       "feature": "Volatility",
-      "weight": 3.74
+      "weight": 4.27
+    },
+    {
+      "feature": "OBV_Trend",
+      "weight": 4.23
+    },
+    {
+      "feature": "MACD_Hist",
+      "weight": 4.11
+    },
+    {
+      "feature": "BB_Position",
+      "weight": 4.05
     },
     {
       "feature": "ADX",
-      "weight": 3.72
+      "weight": 3.92
     },
     {
       "feature": "BB_Width",
-      "weight": 3.1
+      "weight": 3.65
+    },
+    {
+      "feature": "Efficiency_Ratio",
+      "weight": 3.63
     },
     {
       "feature": "Vol_Regime",
-      "weight": 3.09
+      "weight": 3.25
     },
     {
-      "feature": "Signal",
-      "weight": 3.04
+      "feature": "ATR_Pct",
+      "weight": 3.18
     },
     {
-      "feature": "HH_LL",
-      "weight": 3.03
+      "feature": "Momentum_Persist",
+      "weight": 3.18
     },
     {
       "feature": "Return_Skew",
       "weight": 3.01
     },
     {
-      "feature": "Momentum_Persist",
-      "weight": 2.89
-    },
-    {
-      "feature": "ATR_Pct",
-      "weight": 2.85
+      "feature": "Signal",
+      "weight": 2.92
     },
     {
       "feature": "VWAP_Dev",
-      "weight": 2.69
-    },
-    {
-      "feature": "Volume_Ratio",
-      "weight": 2.68
-    },
-    {
-      "feature": "Close_Lag2",
-      "weight": 2.57
+      "weight": 2.92
     },
     {
       "feature": "Return_Kurt",
-      "weight": 2.52
+      "weight": 2.86
     },
     {
-      "feature": "Price_vs_EMA21",
-      "weight": 2.38
+      "feature": "Vol_Price_Div",
+      "weight": 2.61
     },
     {
-      "feature": "Stoch_D",
-      "weight": 2.29
+      "feature": "HH_LL",
+      "weight": 2.5
+    },
+    {
+      "feature": "Close_Lag2",
+      "weight": 2.34
+    },
+    {
+      "feature": "Close_Lag1",
+      "weight": 2.23
     },
     {
       "feature": "Return_1d",
-      "weight": 2.2
-    },
-    {
-      "feature": "Return_5d",
-      "weight": 2.02
+      "weight": 2.17
     }
   ],
   "selected_features": [
@@ -123,29 +119,30 @@
     "BB_Width",
     "BB_Position",
     "EMA_Cross",
-    "Price_vs_EMA21",
     "Volatility",
     "Volatility_20",
-    "Stoch_D",
-    "Volume_Ratio",
     "Return_1d",
-    "Return_5d",
     "Return_10d",
     "Return_20d",
     "ATR_Pct",
     "OBV_Trend",
     "Close_vs_MA50",
     "Close_vs_MA200",
+    "Close_Lag1",
     "Close_Lag2",
     "Vol_Regime",
     "Momentum_Persist",
+    "Efficiency_Ratio",
     "Return_Skew",
     "Return_Kurt",
     "VWAP_Dev",
     "ADX",
+    "Vol_Price_Div",
     "HH_LL"
   ],
   "n_train_samples": 472,
+  "train_window_used": 200,
+  "validation_method": "fixed-window-walk-forward",
   "hyperparams": {
     "n_estimators": 200,
     "learning_rate": 0.015,

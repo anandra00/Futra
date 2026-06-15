@@ -1,0 +1,119 @@
+{
+  "confidence": 93.3,
+  "mae": 354.72,
+  "feature_importance": [
+    {
+      "feature": "RSI",
+      "weight": 11.04
+    },
+    {
+      "feature": "ADX",
+      "weight": 8.51
+    },
+    {
+      "feature": "Signal",
+      "weight": 8.12
+    },
+    {
+      "feature": "Close_vs_MA50",
+      "weight": 7.9
+    },
+    {
+      "feature": "Close_vs_MA200",
+      "weight": 7.79
+    },
+    {
+      "feature": "Momentum_Persist",
+      "weight": 7.59
+    },
+    {
+      "feature": "Volatility",
+      "weight": 6.1
+    },
+    {
+      "feature": "ATR_Pct",
+      "weight": 5.54
+    },
+    {
+      "feature": "Volatility_20",
+      "weight": 5.14
+    },
+    {
+      "feature": "MACD",
+      "weight": 4.85
+    },
+    {
+      "feature": "Return_Skew",
+      "weight": 4.24
+    },
+    {
+      "feature": "BB_Position",
+      "weight": 4.17
+    },
+    {
+      "feature": "OBV_Trend",
+      "weight": 3.6
+    },
+    {
+      "feature": "Return_Kurt",
+      "weight": 3.17
+    },
+    {
+      "feature": "BB_Width",
+      "weight": 3.15
+    },
+    {
+      "feature": "Volume_Ratio",
+      "weight": 3.08
+    },
+    {
+      "feature": "Return_10d",
+      "weight": 2.91
+    },
+    {
+      "feature": "Stoch_K",
+      "weight": 2.51
+    },
+    {
+      "feature": "HH_LL",
+      "weight": 0.6
+    }
+  ],
+  "selected_features": [
+    "Close_vs_MA200",
+    "ATR_Pct",
+    "Return_Skew",
+    "Close_vs_MA50",
+    "Volatility",
+    "Volatility_20",
+    "OBV_Trend",
+    "Return_10d",
+    "ADX",
+    "Signal",
+    "BB_Width",
+    "RSI",
+    "Momentum_Persist",
+    "Return_Kurt",
+    "BB_Position",
+    "MACD",
+    "Stoch_K",
+    "HH_LL",
+    "Volume_Ratio"
+  ],
+  "n_train_samples": 457,
+  "train_window_used": 200,
+  "validation_method": "fixed-window-walk-forward",
+  "hyperparams": {
+    "n_estimators": 200,
+    "learning_rate": 0.015,
+    "max_depth": 3,
+    "subsample": 0.8,
+    "colsample_bytree": 0.75,
+    "gamma": 0.3,
+    "reg_alpha": 0.5,
+    "reg_lambda": 3.0,
+    "min_child_weight": 3,
+    "random_state": 42
+  },
+  "updated_at": "2026-06-15"
+}

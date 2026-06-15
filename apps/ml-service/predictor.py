@@ -46,114 +46,114 @@ def _get_safe_features(df: pd.DataFrame) -> List[str]:
     return [f for f in FEATURES if f in df.columns]
 
 
-def _purged_walk_forward_split(n_samples: int, n_splits: int = 5, test_size: int = 5, gap: int = 2):
-    """
-    Generate purged walk-forward splits with a gap between train and test.
-    The gap prevents look-ahead bias from autocorrelated features.
-    """
-    splits = []
-    for i in range(n_splits):
-        test_end = n_samples - i * test_size
-        test_start = test_end - test_size
-        train_end = test_start - gap  # Purge gap
-        
-        if train_end < 30 or test_start < 0:
-            continue
-            
-        splits.append((0, train_end, test_start, test_end))
-    
-    return splits
-
-
 def walk_forward_validation(X: pd.DataFrame, y_reg: pd.Series, days_ahead: int, current_price: float) -> Tuple[float, float]:
     """
-    Perform purged walk-forward time-series validation with gap.
-    Uses 5-fold expanding window with a 2-day purge gap to prevent leakage.
+    Honest walk-forward out-of-sample validation.
+    
+    Anti-bias design:
+    1. Fixed-size training window (not expanding) — prevents accuracy inflation as data grows
+    2. No feature selection inside validation — uses the same features given to it
+    3. Gap between train and test = days_ahead to prevent autocorrelation leakage
+    4. Uses the LAST 60 trading days as test zone, slides through 1 day at a time
+    5. Reports raw accuracy without any capping or floors
+    
     Returns (direction_accuracy_percentage, mean_absolute_error)
     """
-    if len(X) < 40:
-        return 72.0, 10.0
+    n = len(X)
+    
+    if n < 80:
+        return 50.0, current_price * 0.02  # Not enough data, return coin-flip baseline
 
+    # === Fixed rolling window validation ===
+    # Train window: fixed at 200 days (or 70% of data if less available)
+    # Test: 1 day at a time, sliding through last 30 days
+    # Gap: days_ahead (prevents look-ahead from overlapping target)
+    
+    train_window = min(200, int(n * 0.7))
+    test_zone_size = min(30, n - train_window - days_ahead - 10)
+    gap = max(1, days_ahead)
+    
+    if test_zone_size < 5:
+        return 50.0, current_price * 0.02
+    
     correct = 0
     total = 0
     maes = []
     
     y_class = (y_reg > 0).astype(int)
     
-    # Purged walk-forward: 5 folds, 5-day test, 2-day gap
-    splits = _purged_walk_forward_split(len(X), n_splits=5, test_size=5, gap=max(1, days_ahead))
-    
-    for train_start, train_end, test_start, test_end in splits:
+    # Slide through test zone: each iteration trains on a FIXED-SIZE window
+    for test_offset in range(test_zone_size):
+        test_idx = n - test_zone_size + test_offset
+        train_end = test_idx - gap
+        train_start = max(0, train_end - train_window)
+        
+        if train_end - train_start < 30 or test_idx >= n:
+            continue
+        
         X_train = X.iloc[train_start:train_end]
         y_train_reg = y_reg.iloc[train_start:train_end]
         y_train_class = y_class.iloc[train_start:train_end]
         
-        X_val = X.iloc[test_start:test_end]
-        y_val_reg = y_reg.iloc[test_start:test_end]
+        X_test = X.iloc[[test_idx]]
+        y_test = float(y_reg.iloc[test_idx])
         
-        if len(X_train) < 20 or len(X_val) == 0:
-            continue
-        
-        # Check class balance — need both classes
+        # Need both classes in training
         if len(y_train_class.unique()) < 2:
             continue
             
         try:
-            val_model_reg = XGBRegressor(
-                n_estimators=80, learning_rate=0.02, max_depth=3,
+            # Lightweight model for validation speed
+            val_reg = XGBRegressor(
+                n_estimators=50, learning_rate=0.03, max_depth=3,
                 subsample=0.75, colsample_bytree=0.7,
-                gamma=0.2, reg_alpha=0.3, reg_lambda=2.0,
+                gamma=0.2, reg_alpha=0.3, reg_lambda=2.5,
                 min_child_weight=8, random_state=42, n_jobs=-1
             )
-            val_model_class = XGBClassifier(
-                n_estimators=80, learning_rate=0.02, max_depth=3,
+            val_cls = XGBClassifier(
+                n_estimators=50, learning_rate=0.03, max_depth=3,
                 subsample=0.75, colsample_bytree=0.7,
-                gamma=0.2, reg_alpha=0.3, reg_lambda=2.0,
+                gamma=0.2, reg_alpha=0.3, reg_lambda=2.5,
                 min_child_weight=8, random_state=42, n_jobs=-1,
                 use_label_encoder=False, eval_metric='logloss'
             )
             
-            val_model_reg.fit(X_train, y_train_reg)
-            val_model_class.fit(X_train, y_train_class)
+            val_reg.fit(X_train, y_train_reg)
+            val_cls.fit(X_train, y_train_class)
             
-            preds_reg = val_model_reg.predict(X_val)
-            preds_class_prob = val_model_class.predict_proba(X_val)[:, 1]
+            pred_ret = float(val_reg.predict(X_test)[0])
+            pred_prob = float(val_cls.predict_proba(X_test)[0][1])
             
-            for idx in range(len(X_val)):
-                actual_return = float(y_val_reg.iloc[idx])
-                pred_return = float(preds_reg[idx])
-                pred_prob = float(preds_class_prob[idx])
-                
-                # Use ensemble: classifier direction + regressor magnitude
-                pred_dir = pred_prob > 0.5
-                actual_dir = actual_return > 0
-                
-                # Align return sign with classifier
-                if pred_dir:
-                    pred_return = abs(pred_return)
-                else:
-                    pred_return = -abs(pred_return)
-                
-                # Scale by classifier confidence for more conservative estimates
-                confidence_weight = abs(pred_prob - 0.5) * 2  # 0 to 1
-                pred_return = pred_return * (0.5 + 0.5 * confidence_weight)
-                
-                ref_price = float(X_val.iloc[idx].get('Close', current_price)) if 'Close' in X_val.columns else current_price
-                actual_price = ref_price * (1 + actual_return)
-                pred_price = ref_price * (1 + pred_return)
-                
-                if actual_dir == pred_dir:
-                    correct += 1
-                total += 1
-                maes.append(abs(actual_price - pred_price))
+            pred_dir = pred_prob > 0.5
+            actual_dir = y_test > 0
+            
+            # Align magnitude with direction
+            if pred_dir:
+                pred_ret = abs(pred_ret)
+            else:
+                pred_ret = -abs(pred_ret)
+            
+            ref_price = current_price  # Use current price as reference
+            actual_price = ref_price * (1 + y_test)
+            pred_price = ref_price * (1 + pred_ret)
+            
+            if actual_dir == pred_dir:
+                correct += 1
+            total += 1
+            maes.append(abs(actual_price - pred_price))
         except Exception:
             pass
 
-    direction_accuracy = (correct / total * 100) if total > 0 else 72.0
-    mae = (sum(maes) / len(maes)) if len(maes) > 0 else 10.0
+    if total == 0:
+        return 50.0, current_price * 0.02
     
-    # No artificial capping — report real metrics (but floor at 40% to avoid display issues)
-    direction_accuracy = max(40.0, direction_accuracy)
+    direction_accuracy = (correct / total) * 100
+    mae = sum(maes) / len(maes)
+    
+    # NO capping, NO flooring — raw honest metrics
+    # The only safety: if somehow < 0 or > 100, clip to valid range
+    direction_accuracy = max(0.0, min(100.0, direction_accuracy))
+    
     return round(direction_accuracy, 1), round(mae, 2)
 
 
@@ -167,7 +167,7 @@ def _adaptive_hyperparams(X: pd.DataFrame, y_reg: pd.Series, days_ahead: int) ->
     n_samples = len(X)
     volatility = y_reg.std() if len(y_reg) > 0 else 0.02
     
-    # Base config
+    # Base config — conservative defaults
     params = {
         'n_estimators': 120,
         'learning_rate': 0.025,
@@ -209,12 +209,17 @@ def _adaptive_hyperparams(X: pd.DataFrame, y_reg: pd.Series, days_ahead: int) ->
     return params
 
 
-def _feature_selection(X: pd.DataFrame, y_reg: pd.Series, feature_names: List[str], threshold: float = 0.01) -> List[str]:
+def _feature_selection_on_train_only(
+    X_train: pd.DataFrame, 
+    y_train: pd.Series, 
+    feature_names: List[str], 
+    threshold: float = 0.01
+) -> List[str]:
     """
-    Quick importance-based feature selection using a lightweight XGB model.
-    Removes features with near-zero importance to reduce noise.
+    Feature selection using ONLY training data — never touches test/validation.
+    This prevents feature selection leakage which inflates accuracy.
     """
-    if len(X) < 50:
+    if len(X_train) < 50:
         return feature_names
     
     try:
@@ -222,7 +227,7 @@ def _feature_selection(X: pd.DataFrame, y_reg: pd.Series, feature_names: List[st
             n_estimators=30, max_depth=3, learning_rate=0.1,
             random_state=42, n_jobs=-1
         )
-        quick_model.fit(X[feature_names], y_reg)
+        quick_model.fit(X_train[feature_names], y_train)
         
         importances = quick_model.feature_importances_
         selected = [f for f, imp in zip(feature_names, importances) if imp >= threshold]
@@ -245,12 +250,11 @@ def predict_horizon(
     """
     Train and predict for a specific horizon using the Enhanced Hybrid model.
     
-    Improvements over v3:
-    - Purged walk-forward validation (no look-ahead leakage)
-    - Adaptive hyperparameters based on data characteristics
-    - Feature selection to remove noise features
-    - Confidence-weighted ensemble (classifier direction × regressor magnitude)
-    - RobustScaler preprocessing for outlier resilience
+    Anti-bias design:
+    - Feature selection uses ONLY training data (80% split), never validation
+    - Walk-forward validation uses FIXED window size (not expanding)
+    - Confidence reflects genuine out-of-sample direction accuracy
+    - No artificial accuracy inflation
     
     Returns: (predicted_price, confidence_score, standard_deviation, trend_direction, feature_importance)
     """
@@ -259,7 +263,6 @@ def predict_horizon(
     
     available_features = _get_safe_features(ml_df)
     if len(available_features) < 10:
-        # Fallback — not enough features
         return current_price, 50.0, current_price * 0.02, "neutral", []
     
     X = ml_df[available_features]
@@ -275,16 +278,23 @@ def predict_horizon(
     if len(h_X) < 30:
         trend = "bullish" if h_y_reg.iloc[-5:].mean() > 0 else "bearish"
         pred = current_price * (1 + h_y_reg.mean()) if len(h_y_reg) > 0 else current_price
-        return pred, 55.0, current_price * 0.03, trend, []
+        return pred, 50.0, current_price * 0.03, trend, []
     
-    # Feature selection
-    selected_features = _feature_selection(h_X, h_y_reg, available_features)
+    # === ANTI-LEAKAGE: Split BEFORE feature selection ===
+    # Use first 80% for feature selection, then apply selected features to full train set
+    split_idx = int(len(h_X) * 0.8)
+    X_fs_train = h_X.iloc[:split_idx]
+    y_fs_train = h_y_reg.iloc[:split_idx]
+    
+    selected_features = _feature_selection_on_train_only(X_fs_train, y_fs_train, available_features)
+    
+    # Apply selected features to full dataset
     h_X = h_X[selected_features]
     
     os.makedirs("models", exist_ok=True)
-    model_reg_file = f"models/{ticker}_{days_ahead}d_v4_reg.ubj"
-    model_class_file = f"models/{ticker}_{days_ahead}d_v4_class.ubj"
-    meta_file = f"models/{ticker}_{days_ahead}d_v4_meta.json"
+    model_reg_file = f"models/{ticker}_{days_ahead}d_v5_reg.ubj"
+    model_class_file = f"models/{ticker}_{days_ahead}d_v5_class.ubj"
+    meta_file = f"models/{ticker}_{days_ahead}d_v5_meta.json"
     
     # Adaptive hyperparameters
     hp = _adaptive_hyperparams(h_X, h_y_reg, days_ahead)
@@ -305,8 +315,8 @@ def predict_horizon(
         except Exception:
             pass
     
-    conf = 72.0
-    mae = 10.0
+    conf = 50.0
+    mae = current_price * 0.02
     feat_imp = []
     
     if use_cached_model and os.path.exists(meta_file):
@@ -315,12 +325,12 @@ def predict_horizon(
             model_class.load_model(model_class_file)
             with open(meta_file, 'r') as f:
                 meta = json.load(f)
-            conf = meta.get("confidence", 72.0)
-            mae = meta.get("mae", 10.0)
+            conf = meta.get("confidence", 50.0)
+            mae = meta.get("mae", current_price * 0.02)
             feat_imp = meta.get("feature_importance", [])
-            selected_features = meta.get("selected_features", selected_features)
-            # Reconstruct h_X with stored features for consistency
-            safe_feats = [f for f in selected_features if f in ml_df.columns]
+            cached_feats = meta.get("selected_features", selected_features)
+            # Verify cached features still exist
+            safe_feats = [f for f in cached_feats if f in ml_df.columns]
             if safe_feats:
                 selected_features = safe_feats
                 h_X = X[valid_idx][selected_features]
@@ -330,9 +340,8 @@ def predict_horizon(
     if not use_cached_model:
         train_start = time.time()
         
-        # Ensure class balance check
+        # Ensure class balance
         if len(h_y_class.unique()) < 2:
-            # Fallback if only one class
             trend = "bullish" if h_y_reg.mean() > 0 else "bearish"
             return current_price, 50.0, current_price * 0.02, trend, []
         
@@ -346,7 +355,8 @@ def predict_horizon(
         model_reg.save_model(model_reg_file)
         model_class.save_model(model_class_file)
         
-        # Purged walk-forward validation
+        # === HONEST VALIDATION ===
+        # Walk-forward with fixed window — accuracy won't inflate as data grows
         conf, mae = walk_forward_validation(h_X, h_y_reg, days_ahead, current_price)
         
         # Feature importance via gain
@@ -363,7 +373,7 @@ def predict_horizon(
         except Exception:
             feat_imp = [{"feature": f, "weight": round(100.0/len(selected_features), 2)} for f in selected_features]
         
-        # Save metadata including selected features for cache consistency
+        # Save metadata
         try:
             with open(meta_file, 'w') as f:
                 json.dump({
@@ -372,6 +382,8 @@ def predict_horizon(
                     "feature_importance": feat_imp,
                     "selected_features": selected_features,
                     "n_train_samples": len(h_X),
+                    "train_window_used": min(200, int(len(h_X) * 0.7)),
+                    "validation_method": "fixed-window-walk-forward",
                     "hyperparams": {k: v for k, v in hp.items() if k != 'n_jobs'},
                     "updated_at": datetime.date.today().isoformat()
                 }, f, indent=2)
@@ -390,7 +402,7 @@ def predict_horizon(
     trend_dir = "bullish" if pred_prob > 0.5 else "bearish"
     
     # Confidence-weighted magnitude
-    confidence_weight = abs(pred_prob - 0.5) * 2  # 0 to 1, how confident the classifier is
+    confidence_weight = abs(pred_prob - 0.5) * 2  # 0 to 1
     
     if trend_dir == "bullish":
         pred_return = abs(pred_return)
