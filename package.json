@@ -9,7 +9,7 @@
   "scripts": {
     "dev:web": "npm run dev --workspace=apps/web",
     "dev:api": "npm run start:dev --workspace=apps/api",
-    "dev:ml": "cd apps/ml-service && uvicorn main:app --reload --port 8000",
+    "dev:ml": "cd apps/ml-service && uvicorn main:app --reload --port 8002",
     "start:all": "concurrently \"npm run dev:web\" \"npm run dev:api\" \"npm run dev:ml\""
   },
   "devDependencies": {

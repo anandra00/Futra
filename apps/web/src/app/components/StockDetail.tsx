@@ -53,9 +53,9 @@ export default function StockDetail({ ticker, onBack }: { ticker: string; onBack
       setLoading(true);
       try {
         const [predRes, histRes, newsRes] = await Promise.all([
-          fetch(`http://localhost:8000/v1/predictions/${ticker}/latest`).then(r => r.json()).catch(() => null),
-          fetch(`http://localhost:8000/v1/stocks/${ticker}/history?period=${timeframe}`).then(r => r.json()).catch(() => null),
-          fetch(`http://localhost:8000/v1/stocks/${ticker}/news`).then(r => r.json()).catch(() => []),
+          fetch(`http://localhost:8002/v1/predictions/${ticker}/latest`).then(r => r.json()).catch(() => null),
+          fetch(`http://localhost:8002/v1/stocks/${ticker}/history?period=${timeframe}`).then(r => r.json()).catch(() => null),
+          fetch(`http://localhost:8002/v1/stocks/${ticker}/news`).then(r => r.json()).catch(() => []),
         ]);
         if (predRes) setPred(predRes);
         if (histRes?.data) setHistory(histRes.data);

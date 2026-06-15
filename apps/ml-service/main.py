@@ -24,7 +24,7 @@ from scoring import (
     get_fundamental_score, get_news_sentiment, 
     analyze_headline_sentiment, compute_technical_recommendation
 )
-from predictor import predict_horizon, walk_forward_validation, FEATURES
+from predictor import predict_horizon, walk_forward_validation, FEATURES, _get_safe_features
 
 app = FastAPI(
     title="Futra AI Prediction API",
@@ -406,7 +406,8 @@ def run_backtest():
             valid_mask = return_target.notna()
             ml_df = ml_df[valid_mask].copy()
             return_target = return_target[valid_mask]
-            X_all = ml_df[FEATURES]
+            safe_feats = _get_safe_features(ml_df)
+            X_all = ml_df[safe_feats]
 
             if len(X_all) < backtest_window + 30:
                 continue

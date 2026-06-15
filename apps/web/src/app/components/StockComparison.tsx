@@ -20,10 +20,10 @@ export default function StockComparison({ allStocks }: { allStocks: StockInfo[] 
       setLoading(true);
       try {
         const [histA, histB, predA, predB] = await Promise.all([
-          fetch(`http://localhost:8000/v1/stocks/${stockA}/history?period=3mo`).then(r => r.json()).catch(() => null),
-          fetch(`http://localhost:8000/v1/stocks/${stockB}/history?period=3mo`).then(r => r.json()).catch(() => null),
-          fetch(`http://localhost:8000/v1/predictions/${stockA}/latest`).then(r => r.json()).catch(() => null),
-          fetch(`http://localhost:8000/v1/predictions/${stockB}/latest`).then(r => r.json()).catch(() => null),
+          fetch(`http://localhost:8002/v1/stocks/${stockA}/history?period=3mo`).then(r => r.json()).catch(() => null),
+          fetch(`http://localhost:8002/v1/stocks/${stockB}/history?period=3mo`).then(r => r.json()).catch(() => null),
+          fetch(`http://localhost:8002/v1/predictions/${stockA}/latest`).then(r => r.json()).catch(() => null),
+          fetch(`http://localhost:8002/v1/predictions/${stockB}/latest`).then(r => r.json()).catch(() => null),
         ]);
         
         if (histA?.data && histB?.data) {

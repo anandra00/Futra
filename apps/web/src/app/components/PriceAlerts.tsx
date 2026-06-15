@@ -56,7 +56,7 @@ export default function PriceAlerts() {
       for (const alert of updated) {
         if (alert.triggered) continue;
         try {
-          const r = await fetch(`http://localhost:8000/v1/predictions/${alert.ticker}/latest`);
+          const r = await fetch(`http://localhost:8002/v1/predictions/${alert.ticker}/latest`);
           if (r.ok) {
             const data = await r.json();
             alert.currentPrice = data.current_price ?? 0;

@@ -106,7 +106,7 @@ const useBackendStatus = () => {
     const check = async () => {
       try {
         const [ml, api] = await Promise.all([
-          fetch('http://localhost:8000/').then(r => r.ok).catch(() => false),
+          fetch('http://localhost:8002/').then(r => r.ok).catch(() => false),
           fetch('http://localhost:3001/stocks').then(r => r.ok).catch(() => false)
         ]);
         setStatus({ ml, api });
@@ -279,7 +279,7 @@ export default function App() {
   // TICKER STOCKS DISPATCHER (POLLED EVERY 20 SECONDS)
   useEffect(() => {
     const fetchTicker = () => {
-      fetch('http://localhost:8000/v1/market/overview')
+      fetch('http://localhost:8002/v1/market/overview')
         .then(res => res.json())
         .then(data => {
           if (data && data.length > 0) {
@@ -304,7 +304,7 @@ export default function App() {
     const cleanTicker = search.toUpperCase();
     
     // Fetch latest predictions from FastAPI ML engine
-    fetch(`http://localhost:8000/v1/predictions/${cleanTicker}/latest`)
+    fetch(`http://localhost:8002/v1/predictions/${cleanTicker}/latest`)
       .then(r => {
         if (!r.ok) throw new Error("Backend Offline");
         return r.json();
@@ -318,7 +318,7 @@ export default function App() {
         setSandboxVolatility(50);
         
         // Fetch history data
-        return fetch(`http://localhost:8000/v1/stocks/${cleanTicker}/history?period=${timeframe}`);
+        return fetch(`http://localhost:8002/v1/stocks/${cleanTicker}/history?period=${timeframe}`);
       })
       .then(r => {
         if (!r) return;
@@ -327,7 +327,7 @@ export default function App() {
       .then(h => {
         if (h && h.data) setHistory(h.data);
         // Fetch AI news sentiment data
-        return fetch(`http://localhost:8000/v1/stocks/${cleanTicker}/news`);
+        return fetch(`http://localhost:8002/v1/stocks/${cleanTicker}/news`);
       })
       .then(r => {
         if (!r) return;

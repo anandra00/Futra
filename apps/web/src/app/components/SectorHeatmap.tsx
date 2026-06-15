@@ -31,7 +31,7 @@ export default function SectorHeatmap() {
         
         for (const ticker of tickers) {
           try {
-            const r = await fetch(`http://localhost:8000/v1/predictions/${ticker}/latest`);
+            const r = await fetch(`http://localhost:8002/v1/predictions/${ticker}/latest`);
             if (r.ok) {
               const d = await r.json();
               stocks.push({ ticker, change: d.change_pct ?? 0, marketCap: d.current_price ? d.current_price * 1_000_000 : 5_000_000 });

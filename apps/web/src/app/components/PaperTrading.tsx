@@ -46,7 +46,7 @@ export default function PaperTrading() {
 
   // Fetch current price when ticker changes
   useEffect(() => {
-    fetch(`http://localhost:8000/v1/predictions/${ticker}/latest`)
+    fetch(`http://localhost:8002/v1/predictions/${ticker}/latest`)
       .then(r => r.json())
       .then(d => setCurrentPrice(d.current_price ?? 0))
       .catch(() => {

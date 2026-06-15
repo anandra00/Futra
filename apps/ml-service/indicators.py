@@ -6,6 +6,12 @@ def fast_compute_indicators(df: pd.DataFrame) -> pd.DataFrame:
     Compute ML-ready technical indicators.
     ALL features are RELATIVE (ratios, percentages, z-scores) — no absolute prices.
     This prevents data leakage and enables generalization across different price levels.
+    
+    Enhanced with:
+    - Regime detection (volatility regimes, trend strength)
+    - Multi-scale momentum features
+    - Advanced volume analysis (VWAP deviation, Klinger Volume)
+    - Market microstructure (spread estimates, price efficiency)
     """
     if df.empty:
         return df
@@ -106,6 +112,64 @@ def fast_compute_indicators(df: pd.DataFrame) -> pd.DataFrame:
     # === 15. Lag returns (what happened recently) ===
     df['Close_Lag1'] = df['Return_1d'].shift(1)  # Yesterday's return
     df['Close_Lag2'] = df['Return_1d'].shift(2)  # 2 days ago return
+    
+    # =========================================================================
+    # NEW ENHANCED FEATURES FOR REAL ML
+    # =========================================================================
+    
+    # === 16. Volatility Regime Detection ===
+    vol_short = df['Pct_Change'].rolling(5).std()
+    vol_long = df['Pct_Change'].rolling(30).std()
+    df['Vol_Regime'] = vol_short / (vol_long + 1e-8)  # >1 = expanding vol, <1 = contracting
+    
+    # === 17. Momentum Persistence (autocorrelation of returns) ===
+    df['Momentum_Persist'] = df['Return_1d'].rolling(20).apply(
+        lambda x: x.autocorr(lag=1) if len(x) >= 3 else 0, raw=False
+    )
+    
+    # === 18. Price Efficiency Ratio (Kaufman) ===
+    # Net directional move / total path length — measures trend efficiency
+    direction = (close - close.shift(10)).abs()
+    volatility_path = df['Return_1d'].abs().rolling(10).sum() * close
+    df['Efficiency_Ratio'] = direction / (volatility_path + 1e-8)
+    
+    # === 19. Skewness of returns (tail risk signal) ===
+    df['Return_Skew'] = df['Return_1d'].rolling(20).skew()
+    
+    # === 20. Kurtosis of returns (extreme move likelihood) ===
+    df['Return_Kurt'] = df['Return_1d'].rolling(20).kurt()
+    
+    # === 21. VWAP Deviation (if volume available) ===
+    typical_price = (high + low + close) / 3
+    cum_tp_vol = (typical_price * volume).rolling(20).sum()
+    cum_vol = volume.rolling(20).sum()
+    vwap = cum_tp_vol / (cum_vol + 1e-8)
+    df['VWAP_Dev'] = (close - vwap) / (vwap + 1e-8) * 100
+    
+    # === 22. Trend Strength (ADX-like via directional movement) ===
+    plus_dm = ((high - high.shift(1)).clip(lower=0)).rolling(14).mean()
+    minus_dm = ((low.shift(1) - low).clip(lower=0)).rolling(14).mean()
+    atr_14 = true_range.rolling(14).mean()
+    plus_di = plus_dm / (atr_14 + 1e-8) * 100
+    minus_di = minus_dm / (atr_14 + 1e-8) * 100
+    dx = ((plus_di - minus_di).abs() / (plus_di + minus_di + 1e-8)) * 100
+    df['ADX'] = dx.rolling(14).mean()
+    
+    # === 23. Mean Reversion Signal ===
+    # Z-score of price vs 20-day MA
+    df['Mean_Rev_Z'] = (close - ma20) / (std20 + 1e-8)
+    
+    # === 24. Volume-Price Divergence ===
+    # When price rises but volume drops, or vice versa — divergence signal
+    price_dir = df['Return_1d'].rolling(5).mean()
+    vol_dir = volume.pct_change().rolling(5).mean()
+    df['Vol_Price_Div'] = price_dir - vol_dir
+    
+    # === 25. Higher High / Lower Low Pattern (relative) ===
+    df['HH_LL'] = (
+        ((high > high.shift(1)) & (low > low.shift(1))).astype(float) -
+        ((high < high.shift(1)) & (low < low.shift(1))).astype(float)
+    ).rolling(5).mean()
     
     # Fill remaining NaNs
     df = df.ffill().bfill()

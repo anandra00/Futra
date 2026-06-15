@@ -28,12 +28,13 @@ async function bootstrap() {
               const message =
                 typeof info.message === 'string' ? info.message : '';
               /* eslint-disable @typescript-eslint/no-base-to-string */
-              const context = info.context;
-              const meta = { ...info };
-              delete meta.timestamp;
-              delete meta.level;
-              delete meta.message;
-              delete meta.context;
+              const {
+                timestamp: _ts,
+                level: _lvl,
+                message: _msg,
+                context,
+                ...meta
+              } = info;
 
               const ctx = context
                 ? `[${typeof context === 'object' ? JSON.stringify(context) : String(context)}]`

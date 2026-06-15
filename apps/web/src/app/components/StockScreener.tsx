@@ -52,7 +52,7 @@ export default function StockScreener({ onSelectTicker }: { onSelectTicker: (tic
       
       for (const stock of IDX_STOCKS) {
         try {
-          const r = await fetch(`http://localhost:8000/v1/predictions/${stock.ticker}/latest`);
+          const r = await fetch(`http://localhost:8002/v1/predictions/${stock.ticker}/latest`);
           if (r.ok) {
             const p = await r.json();
             allResults.push({

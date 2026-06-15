@@ -55,7 +55,7 @@ export default function ModelAccuracy() {
       // Call dedicated backend backtest endpoint that does genuine
       // walk-forward out-of-sample testing (train on past, predict future).
       try {
-        const res = await fetch('http://localhost:8000/v1/accuracy/backtest');
+        const res = await fetch('http://localhost:8002/v1/accuracy/backtest');
         const data = await res.json();
         
         if (data.results && data.results.length > 0) {
@@ -84,8 +84,8 @@ export default function ModelAccuracy() {
       for (const ticker of tickers) {
         try {
           const [predRes, histRes] = await Promise.all([
-            fetch(`http://localhost:8000/v1/predictions/${ticker}/latest`).then(r => r.json()).catch(() => null),
-            fetch(`http://localhost:8000/v1/stocks/${ticker}/history?period=3mo`).then(r => r.json()).catch(() => null),
+            fetch(`http://localhost:8002/v1/predictions/${ticker}/latest`).then(r => r.json()).catch(() => null),
+            fetch(`http://localhost:8002/v1/stocks/${ticker}/history?period=3mo`).then(r => r.json()).catch(() => null),
           ]);
 
           if (predRes && histRes?.data?.length >= 5) {

@@ -1,0 +1,147 @@
+{
+  "confidence": 44.0,
+  "mae": 176.5,
+  "feature_importance": [
+    {
+      "feature": "Return_Kurt",
+      "weight": 7.82
+    },
+    {
+      "feature": "Return_Skew",
+      "weight": 7.12
+    },
+    {
+      "feature": "Close_vs_MA200",
+      "weight": 7.04
+    },
+    {
+      "feature": "Volatility_20",
+      "weight": 6.47
+    },
+    {
+      "feature": "Close_vs_MA50",
+      "weight": 6.02
+    },
+    {
+      "feature": "MACD",
+      "weight": 5.78
+    },
+    {
+      "feature": "BB_Width",
+      "weight": 5.35
+    },
+    {
+      "feature": "ATR_Pct",
+      "weight": 5.11
+    },
+    {
+      "feature": "Price_vs_EMA21",
+      "weight": 4.94
+    },
+    {
+      "feature": "Signal",
+      "weight": 4.49
+    },
+    {
+      "feature": "Volatility",
+      "weight": 4.29
+    },
+    {
+      "feature": "Momentum_Persist",
+      "weight": 4.15
+    },
+    {
+      "feature": "ADX",
+      "weight": 4.09
+    },
+    {
+      "feature": "RSI",
+      "weight": 4.08
+    },
+    {
+      "feature": "OBV_Trend",
+      "weight": 3.7
+    },
+    {
+      "feature": "EMA_Cross",
+      "weight": 3.28
+    },
+    {
+      "feature": "MACD_Hist",
+      "weight": 3.24
+    },
+    {
+      "feature": "Efficiency_Ratio",
+      "weight": 3.17
+    },
+    {
+      "feature": "Vol_Price_Div",
+      "weight": 2.68
+    },
+    {
+      "feature": "Stoch_K",
+      "weight": 2.42
+    },
+    {
+      "feature": "Stoch_D",
+      "weight": 1.92
+    },
+    {
+      "feature": "BB_Position",
+      "weight": 1.46
+    },
+    {
+      "feature": "Return_3d",
+      "weight": 1.04
+    },
+    {
+      "feature": "VWAP_Dev",
+      "weight": 0.33
+    },
+    {
+      "feature": "HH_LL",
+      "weight": 0.0
+    }
+  ],
+  "selected_features": [
+    "RSI",
+    "MACD",
+    "Signal",
+    "MACD_Hist",
+    "BB_Width",
+    "BB_Position",
+    "EMA_Cross",
+    "Price_vs_EMA21",
+    "Volatility",
+    "Volatility_20",
+    "Stoch_K",
+    "Stoch_D",
+    "Return_3d",
+    "ATR_Pct",
+    "OBV_Trend",
+    "Close_vs_MA50",
+    "Close_vs_MA200",
+    "Momentum_Persist",
+    "Efficiency_Ratio",
+    "Return_Skew",
+    "Return_Kurt",
+    "VWAP_Dev",
+    "ADX",
+    "Vol_Price_Div",
+    "HH_LL"
+  ],
+  "n_train_samples": 457,
+  "hyperparams": {
+    "n_estimators": 200,
+    "learning_rate": 0.015,
+    "max_depth": 3,
+    "subsample": 0.8,
+    "colsample_bytree": 0.75,
+    "gamma": 0.3,
+    "reg_alpha": 0.5,
+    "reg_lambda": 3.0,
+    "min_child_weight": 3,
+    "random_state": 42
+  },
+  "updated_at": "2026-06-15"
+}
