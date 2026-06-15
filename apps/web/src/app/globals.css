@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: var(--font-space-grotesk), sans-serif;
+    background-color: #0D0D0C;
+    color: #F3F3ED;
+    overflow-x: hidden;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-syne), sans-serif;
+    font-weight: 800;
+  }
+}
+
+@layer utilities {
+  /* Neobrutalism Borders */
+  .neo-border {
+    border: 3px solid #F3F3ED;
+  }
+  
+  .neo-border-black {
+    border: 3px solid #0D0D0C;
+  }
+
+  .neo-border-thick {
+    border: 5px solid #F3F3ED;
+  }
+
+  /* Neobrutalism Shadows (offset and sharp, no blur) */
+  .neo-shadow-yellow {
+    box-shadow: 5px 5px 0px 0px #FFE300;
+  }
+  
+  .neo-shadow-pink {
+    box-shadow: 5px 5px 0px 0px #FF007A;
+  }
+  
+  .neo-shadow-green {
+    box-shadow: 5px 5px 0px 0px #39FF14;
+  }
+  
+  .neo-shadow-cyan {
+    box-shadow: 5px 5px 0px 0px #00F0FF;
+  }
+  
+  .neo-shadow-white {
+    box-shadow: 5px 5px 0px 0px #F3F3ED;
+  }
+
+  .neo-shadow-purple {
+    box-shadow: 5px 5px 0px 0px #8B5CF6;
+  }
+
+  .neo-shadow-orange {
+    box-shadow: 5px 5px 0px 0px #FF5A5F;
+  }
+
+  /* Interaction States */
+  .neo-btn-hover {
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  
+  .neo-btn-hover:hover {
+    transform: translate(-3px, -3px);
+  }
+  
+  .neo-btn-hover:active {
+    transform: translate(0px, 0px);
+  }
+
+  /* Retro Stripes for warnings / bearish states */
+  .bg-diagonal-stripes {
+    background-image: linear-gradient(45deg, #241316 25%, transparent 25%, transparent 50%, #241316 50%, #241316 75%, transparent 75%, transparent);
+    background-size: 30px 30px;
+  }
+
+  .bg-diagonal-stripes-green {
+    background-image: linear-gradient(45deg, #112415 25%, transparent 25%, transparent 50%, #112415 50%, #112415 75%, transparent 75%, transparent);
+    background-size: 30px 30px;
+  }
+
+  /* Custom Retro Scrollbar */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 12px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: #141413;
+    border-left: 2px solid #262624;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #262624;
+    border: 2px solid #141413;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #FFE300;
+  }
+  
+  /* Infinite Marquee Animation for Stock Ticker */
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .animate-marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee 30s linear infinite;
+  }
+}

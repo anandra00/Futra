@@ -1,0 +1,36 @@
+# Dependency directories
+node_modules/
+jspm_packages/
+web_modules/
+
+# Next.js build output
+.next/
+out/
+
+# NestJS build output
+dist/
+/*.log
+logs/
+
+# Python cache and environment
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.venv
+.env
+.env.local
+.env.*.local
+
+# Database
+apps/ml-service/stock_data.db
+apps/ml-service/*.db
+
+# OS files
+.DS_Store
+Thumbs.db
